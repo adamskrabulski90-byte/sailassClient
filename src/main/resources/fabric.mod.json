@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "bclient",
+  "version": "${version}",
+  "name": "B Client",
+  "description": "B Client 2.0",
+  "authors": ["Boyka"],
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["pl.bclient.BClientMod"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
