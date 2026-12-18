@@ -6,6 +6,7 @@ import java.util.Locale;
 
 import org.lwjgl.glfw.GLFW;
 
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.util.math.MatrixStack;
@@ -113,6 +114,7 @@ public final class BClientScreen extends Screen {
         s = Math.min(width / (float) DW, height / (float) DH);
         ox = (width - DW * s) / 2f;
         oy = (height - DH * s) / 2f;
+        Gfx.pixelScale = s * (float) MinecraftClient.getInstance().getWindow().getScaleFactor();
     }
 
     private void begin(DrawContext c) {

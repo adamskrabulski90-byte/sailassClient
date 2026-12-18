@@ -12,8 +12,23 @@ import net.minecraft.util.Identifier;
 public final class Gfx {
     private Gfx() {}
 
-    public static final Identifier FONT_REG  = Identifier.of("bclient", "ui_regular");
-    public static final Identifier FONT_SEMI = Identifier.of("bclient", "ui_semibold");
+    /** Ile pikseli ekranu przypada na 1 jednostke projektu (ustawiane co klatke przez ekran). */
+    public static float pixelScale = 1f;
+
+    private static final float[] OVERSAMPLES = {0.5f, 0.75f, 1f, 1.5f, 2f, 3f, 4f, 6f};
+    private static final String[] OS_TAGS = {"o050", "o075", "o100", "o150", "o200", "o300", "o400", "o600"};
+
+    /** Wybiera wariant czcionki, ktorego bitmapa ma rozmiar najblizszy rozmiarowi tekstu na ekranie. */
+    private static Identifier fontId(float px, boolean semi) {
+        float want = Math.max(0.1f, px * pixelScale / FONT_PX);
+        int best = 0;
+        double bestDiff = Double.MAX_VALUE;
+        for (int i = 0; i < OVERSAMPLES.length; i++) {
+            double d = Math.abs(Math.log(OVERSAMPLES[i] / want));
+            if (d < bestDiff) { bestDiff = d; best = i; }
+        }
+        return Identifier.of("bclient", (semi ? "ui_semibold_" : "ui_regular_") + OS_TAGS[best]);
+    }
 
     /** Rozmiar fontu zdefiniowany w ui_*.json (px). Reszta rozmiarow = skalowanie macierza. */
     public static final float FONT_PX = 16f;
@@ -60,8 +75,8 @@ public final class Gfx {
         c.draw();
     }
 
-    private static Text styled(String s, boolean semi) {
-        return Text.literal(s).setStyle(Style.EMPTY.withFont(semi ? FONT_SEMI : FONT_REG));
+    private static Text styled(String s, float px, boolean semi) {
+        return Text.literal(s).setStyle(Style.EMPTY.withFont(fontId(px, semi)));
     }
 
     /** Tekst: x = lewa krawedz, baseline = pozycja linii bazowej (jak na screenie), px = rozmiar fontu. */
@@ -71,13 +86,13 @@ public final class Gfx {
         m.push();
         m.translate(x, baseline - BASELINE * k, 0);
         m.scale(k, k, 1f);
-        c.drawText(MinecraftClient.getInstance().textRenderer, styled(s, semi), 0, 0, color, false);
+        c.drawText(MinecraftClient.getInstance().textRenderer, styled(s, px, semi), 0, 0, color, false);
         m.pop();
         c.draw();
     }
 
     public static float width(String s, float px, boolean semi) {
-        return MinecraftClient.getInstance().textRenderer.getWidth(styled(s, semi)) * px / FONT_PX;
+        return MinecraftClient.getInstance().textRenderer.getWidth(styled(s, px, semi)) * px / FONT_PX;
     }
 
     public static void textCentered(DrawContext c, String s, float cx, float baseline, float px, boolean semi, int color) {
